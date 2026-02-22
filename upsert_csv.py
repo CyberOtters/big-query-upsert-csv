@@ -8,8 +8,8 @@ import csv
 client = bigquery.Client()
 
 PROJECT = client.project
-TARGET_DATASET_ID = "ecommerce_demo"
-STAGING_DATASET_ID = "ecommerce_demo_staging"
+TARGET_DATASET_ID = f"{PROJECT}.ecommerce_demo"
+STAGING_DATASET_ID = f"{PROJECT}.ecommerce_demo_staging"
 
 
 def create_dataset(dataset_id: str):
@@ -17,7 +17,7 @@ def create_dataset(dataset_id: str):
     Creates a BigQuery dataset with the specified ID.
      - dataset_id: ID of the dataset to create
     """
-    dataset = bigquery.Dataset(f"{PROJECT}.{dataset_id}")
+    dataset = bigquery.Dataset(dataset_id)
 
     try:
         client.create_dataset(dataset)
@@ -27,6 +27,18 @@ def create_dataset(dataset_id: str):
             print(f"Dataset {dataset_id} already exists.")
         else:
             raise e
+
+
+def delete_dataset(dataset_id: str):
+    """
+    Deletes a BigQuery dataset with the specified ID.
+     - dataset_id: ID of the dataset to delete
+    """
+    try:
+        client.delete_dataset(dataset_id, delete_contents=True)
+        print(f"Deleted dataset {dataset_id}.")
+    except NotFound as e:
+        print(f"Dataset {dataset_id} not found. Nothing to delete.")
 
 
 def create_table(
@@ -68,7 +80,7 @@ def load_csv_to_staging(table_name: str, csv_path: str):
      - table_name: Name of the staging table
      - csv_path: Path to the CSV file
     """
-    staging_table_id = f"{PROJECT}.{STAGING_DATASET_ID}.{table_name}"
+    staging_table_id = f"{STAGING_DATASET_ID}.{table_name}"
     # open in binary mode for load_table_from_file
     with open(csv_path, "rb") as f:
         load_job = client.load_table_from_file(
@@ -93,8 +105,8 @@ def merge_staging_to_target(table_name: str, primary_key: str, csv_path: str):
      - primary_key: Name of the primary key column
      - csv_path: Path to the CSV file
     """
-    staging_table_id = f"{PROJECT}.{STAGING_DATASET_ID}.{table_name}"
-    target_table_id = f"{PROJECT}.{TARGET_DATASET_ID}.{table_name}"
+    staging_table_id = f"{STAGING_DATASET_ID}.{table_name}"
+    target_table_id = f"{TARGET_DATASET_ID}.{table_name}"
 
     # Check if target table exists.
     # If it does, check for new columns in staging and add them to target if needed.
@@ -171,3 +183,4 @@ if __name__ == "__main__":
     upsert_csv("products", "product_id", "data/products.csv")
     upsert_csv("orders", "order_id", "data/orders.csv")
     upsert_csv("order_items", "order_item_id", "data/order_items.csv")
+    delete_dataset(STAGING_DATASET_ID)  # clean up staging dataset after we're done
