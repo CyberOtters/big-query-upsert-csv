@@ -167,7 +167,7 @@ def upsert_csv(table_name: str, primary_key: str, csv_path: str):
 if __name__ == "__main__":
     create_dataset(STAGING_DATASET_ID)
     create_dataset(TARGET_DATASET_ID)
-    upsert_csv("customers", "customer_id", "customers.csv")
-    upsert_csv("products", "product_id", "products.csv")
-    upsert_csv("orders", "order_id", "orders.csv")
-    upsert_csv("order_items", "order_item_id", "order_items.csv")
+    upsert_csv("customers", "customer_id", "data/customers.csv")
+    upsert_csv("products", "product_id", "data/products.csv")
+    upsert_csv("orders", "order_id", "data/orders.csv")
+    upsert_csv("order_items", "order_item_id", "data/order_items.csv")
